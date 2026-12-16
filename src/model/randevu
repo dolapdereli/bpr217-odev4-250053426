@@ -1,0 +1,74 @@
+package model;
+
+public class Randevu {
+    private final Hasta hasta;
+    private final Bolum bolum;
+    private final String saat;
+    private RandevuDurumu durum;
+
+    public Randevu(Hasta hasta, Bolum bolum, String saat) {
+        if (hasta == null) {
+            throw new IllegalArgumentException("Hasta boş olamaz.");
+        }
+        if (bolum == null) {
+            throw new IllegalArgumentException("Bölüm boş olamaz.");
+        }
+        if (!saatGecerliMi(saat)) {
+            throw new IllegalArgumentException("Saat 'SS:DD' (ör. 09:30) biçiminde olmalıdır: " + saat);
+        }
+        this.hasta = hasta;
+        this.bolum = bolum;
+        this.saat = saat;
+        this.durum = RandevuDurumu.BEKLIYOR;
+    }
+
+    private boolean saatGecerliMi(String saatMetni) {
+        if (saatMetni == null || saatMetni.length() != 5 || saatMetni.charAt(2) != ':') {
+            return false;
+        }
+        char s1 = saatMetni.charAt(0);
+        char s2 = saatMetni.charAt(1);
+        char d1 = saatMetni.charAt(3);
+        char d2 = saatMetni.charAt(4);
+
+        if (!Character.isDigit(s1) || !Character.isDigit(s2) || !Character.isDigit(d1) || !Character.isDigit(d2)) {
+            return false;
+        }
+
+        int saatDegeri = Integer.parseInt(saatMetni.substring(0, 2));
+        int dakikaDegeri = Integer.parseInt(saatMetni.substring(3, 5));
+
+        return saatDegeri >= 0 && saatDegeri <= 23 && dakikaDegeri >= 0 && dakikaDegeri <= 59;
+    }
+
+    public Hasta getHasta() {
+        return hasta;
+    }
+
+    public Bolum getBolum() {
+        return bolum;
+    }
+
+    public String getSaat() {
+        return saat;
+    }
+
+    public RandevuDurumu getDurum() {
+        return durum;
+    }
+
+    public void durumGuncelle(RandevuDurumu yeniDurum) {
+        if (yeniDurum == null) {
+            throw new IllegalArgumentException("Yeni durum boş olamaz.");
+        }
+        if (this.durum.kapandiMi()) {
+            throw new IllegalStateException("Kapanmış bir randevunun durumu değiştirilemez (" + this.durum + ").");
+        }
+        this.durum = yeniDurum;
+    }
+
+    @Override
+    public String toString() {
+        return "[" + saat + "] " + bolum + " - " + hasta.getAdSoyad() + " (" + hasta.getHastaNo() + ") | Durum: " + durum;
+    }
+}
